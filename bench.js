@@ -89,14 +89,14 @@ window.instrument=function(T,inspect){
   for(let [x,z,w,d] of [[3.2,.85,4.8,4.8],[-4.15,.85,4,2.97],[0,-2.15,4.3,3.38],[-1.96,.85,1.61,1.61],[0,.85,1.62,1.62],[1.128,.85,1.56,1.56],[0,-.385,1.48,1.48]])shadow(x,.012,z,w,d,.93);
  }else soft=makeSoft(canvas);
  const labels=[
-  ['532 nm laser',[-4.28,2.02,.92],[-.065,-.167],'532 nm laser','A green continuous-wave beam excites the silicon sample. Raise the laser power and compare the map and spectrum. The model uses a saturating response, so doubling power does not double the photon rate.'],
-  ['Spectrometer',[-.2,2.09,-2.53],[.01,-.144],'Near-infrared spectrometer','The return arm redirects longer wavelengths through a filter to a spectrometer. The synthetic detector collects photons in 1 nm bins. A reference line lets you measure and correct an offset in the wavelength axis.'],
-  ['Dichroic',[0,1.49,.89],[-.055,.222],'Dichroic beamsplitter','The model transmits green excitation and reflects the returning near-infrared signal by 90°. The pink return path is offset and shown in false color so you can distinguish it from the incident beam.'],
-  ['Cryostat',[3.24,3.24,1.33],[.11,-.12],'Cryostat · 30 K','The chamber holds a silicon sample at a fixed temperature in this simulation. Use Cutaway to see the chip, cold finger and optical port. The map represents a magnified 48 × 27 µm area, independent of the drawing scale.']
+  ['532 nm laser',[-4.28,2.02,.92],[-.073,-.175],'532 nm laser',[['Mode','Continuous wave'],['Excitation','532 nm'],['Response','P / (P + 8 µW)']]],
+  ['Spectrometer',[-.2,2.09,-2.53],[.01,-.145],'NIR spectrometer',[['Range','1230–1430 nm'],['Resolution','1 nm / bin'],['Bins','201'],['Reference','1280 nm']]],
+  ['Dichroic',[0,1.49,.89],[-.055,.225],'Dichroic beamsplitter',[['Transmission','532 nm'],['Reflection','Near infrared'],['Deflection','90°'],['Beam overlay','False color']]],
+  ['Cryostat',[3.24,3.24,1.33],[.118,-.135],'Cryostat',[['Sample','Silicon'],['Temperature','30 K'],['Field','48 × 27 µm'],['Pitch','0.5 µm']]]
  ].map(([name,at,delta,title,content],j)=>{
   const b=document.createElement('button');b.className='pin';b.textContent=name;b.onclick=()=>inspect(title,content,j);
   const make=type=>document.createElementNS('http://www.w3.org/2000/svg',type);
-  let line=make('path'),dot=make('circle');line.style.cssText='fill:none;stroke:#6482a6;stroke-width:1.15;filter:drop-shadow(0 1px 0 white)';dot.setAttribute('r','3.9');dot.style.cssText='fill:#2962e9;stroke:white;stroke-width:1.65';$('leaders').append(line,dot);$('pins').append(b);
+  let line=make('path'),dot=make('circle');line.style.cssText='fill:none;stroke:#687c98;stroke-width:1.05;filter:drop-shadow(0 1px 0 white)';dot.setAttribute('r','3.9');dot.style.cssText='fill:#007aff;stroke:white;stroke-width:1.65';$('leaders').append(line,dot);$('pins').append(b);
   return {b,line,dot,pos:new V(...at),delta}
  });
  const clamp=(x,m,M)=>Math.min(Math.max(x,m),M);

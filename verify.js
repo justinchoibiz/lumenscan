@@ -4,7 +4,7 @@
   const digits = (n, places=4) => n === null ? 'Low signal' : n.toFixed(places);
   const button = $('python');
   function openCheck() {
-    if (job) return notify('Finish the scan before checking its spectrum.');
+    if (job) return notify('Scan in progress');
     const id = ++request;
     const snapshot = {
       kind:'LumenScan synthetic spectrum', scan:frame.run, position_um:PL.xy(sel),
@@ -17,12 +17,11 @@
       raw:v.before, corrected:v.after
     };
     const location = snapshot.position_um.join(', ')+' µm';
-    show('Python analysis',
-      '<p>Recalculate this spectrum and check the calibration against 50 held-out readings. All inputs are synthetic. Calculations run in your browser.</p>'+
-      '<h3>'+ (frame.run ? 'Scan '+frame.run : 'Preview')+' · ('+location+')</h3>'+
-      '<div id="pyout" aria-live="polite"><div class="flag">Loading Python locally…</div></div>'+
-      '<div class="pytools"><a class="outlined" download="analysis.py" href="analysis.py">Download .py</a><button class="outlined" id="pyinput">Input JSON</button><button class="primary" id="rerun">Run again</button></div>'+
-      '<div class="pyfoot">To reproduce with standard Python, save both files together.<code>python3 analysis.py LumenScan_measurement.json</code></div>');
+    show('Python Analysis',
+      '<div class="note meta">'+ (frame.run ? 'Scan '+frame.run : 'Preview')+' · '+location+' · Synthetic</div>'+
+      '<div id="pyout" aria-live="polite"><div class="flag loading">Python · Loading…</div></div>'+
+      '<div class="pytools"><a class="outlined" download="analysis.py" href="analysis.py">'+icon('down')+'Python</a><button class="outlined" id="pyinput">'+icon('down')+'JSON</button><button class="primary" id="rerun">'+icon('play')+'Run Again</button></div>'+
+      '<div class="pyfoot"><code>python3 analysis.py LumenScan_measurement.json</code></div>');
     const target=$('pyout');
     $('pyinput').onclick=()=>save(JSON.stringify(snapshot,null,2),'measurement.json','application/json');
     $('rerun').onclick=openCheck;
@@ -31,7 +30,7 @@
       clearTimeout(timer);
       if (worker) worker.terminate();
       worker=null;
-      target.innerHTML='<div class="flag warn">Python could not start. Try again or run the downloaded files locally.</div>';
+      target.innerHTML='<div class="flag warn">Python unavailable · Local CLI</div>';
     }
     const timer=setTimeout(error,60000);
     try {
@@ -54,12 +53,11 @@
         ];
         const passes=rows.map(([,a,b])=>a===b || (a!==null && b!==null && Math.abs(a-b)<1e-8));
         const ok=passes.every(Boolean);
-        target.innerHTML='<div class="flag '+(ok?'ok':'warn')+'">Python '+data.version+' · '+passes.filter(Boolean).length+' of '+rows.length+' checks match</div>'+
+        target.innerHTML='<div class="flag '+(ok?'ok':'warn')+'">'+icon(ok?'done':'info')+'Python '+data.version+'<b>'+passes.filter(Boolean).length+' / '+rows.length+' · '+(ok?'Match':'Mismatch')+'</b></div>'+
           '<table><thead><tr><th>Metric</th><th>Workbench</th><th>Python</th></tr></thead><tbody>'+
           rows.map(([name,a,b,d],i)=>'<tr><td>'+name+(passes[i]?'':' *')+'</td><td>'+digits(a,d)+'</td><td>'+digits(b,d)+'</td></tr>').join('')+
-          '</tbody></table><p>Offset standard error from 50 training readings: <strong>'+digits(p.offset_sem_nm)+' nm</strong>. The corrected peak is '+
-          (p.peak_corrected_nm===null?'unavailable at this signal level.':'<strong>'+digits(p.peak_corrected_nm)+' nm</strong>.')+'</p>'+
-          '<div class="pyfoot">Tolerance &lt; 10⁻⁸ in each listed unit. Both implementations use the same simulated inputs. Agreement tests the calculation only.</div>';
+          '</tbody></table>'+metrics([['Offset SEM · n = 50',digits(p.offset_sem_nm)+' nm'],['Corrected peak',p.peak_corrected_nm===null?'—':digits(p.peak_corrected_nm)+' nm']])+
+          '<div class="note">Tolerance &lt; 10⁻⁸ · Identical inputs</div>';
       };
       worker.postMessage({id,snapshot});
     } catch { error() }
