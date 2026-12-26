@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LumenScan · Photoluminescence testbench</title>
+<meta name="robots" content="noindex, nofollow"><meta name="description" content="Explore a cryogenic optical path, scan a synthetic silicon field, and check wavelength accuracy and repeatability. An independent interactive study by JeongEui (Justin) Choi.">
+<link rel="icon" href="mark.svg"><link rel="preload" as="font" href="vendor/inter.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css"></head><body>
+<header><div class="wrap nav">
+<div class="brand"><img src="mark.svg" width="34" height="34" alt="">LumenScan</div>
+<nav><button id="work" aria-current="page"><i data-i="grid"></i>Workbench</button><button id="valid"><i data-i="check"></i>Validation</button></nav>
+<div class="navright"><button id="python" title="Check this spectrum with Python" aria-label="Run Python analysis"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7 2 12 7 17 M17 7 22 12 17 17 M14 4 10 20"/></svg><b>Python</b></button><button id="method" aria-label="Method and sources"><i data-i="book"></i><span>Method</span></button><button class="outlined" id="export" aria-label="Export data and 3D model"><i data-i="down"></i><span>Export</span></button></div>
+</div></header>
+<main class="wrap">
+<div class="hero"><div><div class="hline"><h1>Photoluminescence testbench</h1><span class="chip"><i></i>Simulation</span></div>
+<p class="sub">Cryogenic silicon spectroscopy <b>·</b> JeongEui (Justin) Choi</p></div>
+<div class="actions"><button class="outlined" id="reset" title="Reset workbench" aria-label="Reset workbench"><i data-i="reset"></i></button><button class="primary" id="run"><i data-i="play"></i>Run scan</button></div></div>
+<div class="workspace" id="workspace">
+<section class="card apparatus">
+<div id="scene">
+<div id="viewport" tabindex="0" aria-label="3D optical bench. Drag or use arrow keys to rotate. Scroll or use plus and minus to zoom."><canvas id="bench"></canvas></div>
+<div id="pins"><svg id="leaders" aria-hidden="true"></svg></div>
+<div class="sceneTop"><div class="seg" id="views"><button data-view="3d" aria-pressed="true"><i data-i="cube"></i>3D view</button><button data-view="top" aria-pressed="false">Top</button><button data-view="cut" aria-pressed="false">Cutaway</button></div>
+<button class="glass square" id="expand" title="Expand 3D view" aria-label="Expand 3D view"><i data-i="expand"></i></button></div>
+<div class="sceneBase">
+<div class="key"><span><em></em>532 nm excitation</span><span><em></em>PL emission</span></div>
+<div class="zoom glass"><button id="less" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button><button id="more" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button><button id="home" title="Reset camera" aria-label="Reset camera"><i data-i="home"></i></button></div>
+</div>
+<div class="progress"><div id="progress"></div></div>
+</div>
+<div class="settings">
+<div class="row"><h2>Acquisition settings</h2><span class="fine"><i data-i="snow"></i>30 K <b>·</b> 96 × 54 pixels</span></div>
+<div class="parameters">
+<label for="power"><span>Laser power</span><output id="pv"></output><input type="range" id="power" min="1" max="30" step="1" value="10"></label>
+<label for="dwell"><span>Integration time</span><output id="dv"></output><input type="range" id="dwell" min="5" max="100" step="5" value="40"></label>
+<label for="focus"><span>Focus offset</span><output id="fv"></output><input type="range" id="focus" min="-4" max="4" step=".25" value="0"></label>
+</div></div></section>
+<aside class="readouts">
+<section class="card data mapcard">
+<div class="row"><h2>PL intensity map</h2><div class="sites" role="group" aria-label="Compare example sites"><button title="Select site A" aria-label="Select site A" id="pickA">A</button><button title="Select site B" aria-label="Select site B" id="pickB">B</button></div><span class="mapstatus" id="scanstate" aria-live="polite">Preview</span></div>
+<div class="mapgrid">
+<div class="yaxis"><span>Y (µm)</span><small>27</small><small>13.5</small><small>0</small></div>
+<canvas id="map" tabindex="0" aria-label="Synthetic intensity map. Click a spot or use arrow keys to inspect its spectrum."></canvas>
+<div class="bar"><i></i><small id="max"></small><small>kc/s</small><small>0</small></div>
+<div class="xaxis"><small>0</small><span>X (µm)</span><small>48</small></div>
+</div>
+<div class="mapbottom"><span class="fine"><i data-i="cross"></i><span id="xyz"></span></span><strong id="counts"></strong></div>
+</section>
+<section class="card data spectrum">
+<div class="row"><h2>Emission spectrum</h2><span id="detstatus"></span></div>
+<div class="plot"><canvas id="plot" aria-label="Emission spectrum in thousands of counts per second per bin versus wavelength"></canvas><div id="tip"></div></div>
+<div class="specline"><div><small>Peak λ</small><strong id="wave"></strong></div><div><small>E-line SNR</small><strong id="snr"></strong></div><button id="cal" title="Run wavelength calibration"><i data-i="tune"></i>Calibrate</button></div>
+</section></aside>
+</div>
+<div class="bottom"><span id="hint"><i data-i="pointer"></i>Drag to orbit. Select a component or a spot on the map.</span><span>Synthetic data <b>·</b> Independent concept model</span></div>
+</main>
+<dialog id="modal" aria-labelledby="modtitle"><div class="dialoghead"><h2 id="modtitle"></h2><button id="close" class="square" aria-label="Close"><i data-i="x"></i></button></div><div id="body"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="vendor/three.min.js"></script><script src="cold.js"></script><script src="laser.js"></script><script src="model.js"></script><script src="exportglb.js"></script><script src="soft.js"></script><script src="bench.js"></script><script src="app.js"></script><script src="panels.js"></script><script src="verify.js"></script>
+</body></html>
