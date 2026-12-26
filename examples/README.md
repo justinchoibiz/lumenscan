@@ -1,0 +1,1 @@
+This file set contains the default preview at site A. Run python3 analysis.py examples/measurement.json from the repository root. Expect 2841 events and an E-line score of 13.1089. The data are synthetic.
