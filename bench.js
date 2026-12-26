@@ -114,12 +114,19 @@ window.instrument=function(T,inspect){
   for(const {pos,b,line,dot,delta} of labels){
    const vec=pos.clone().project(cam),x=(1+vec.x)*width/2,y=(1-vec.y)*height/2;
    let w=b.offsetWidth/2+6,h=b.offsetHeight/2+4;
-   let u=clamp(x+width*delta[0],w,width-w),v=clamp(y+height*delta[1],(height<380?48:61)+h,height-h-51);
-   for(let n=0;n<4;n++){let overlap=placed.find(p=>Math.abs(p[0]-u)<p[2]+w&&Math.abs(p[1]-v)<h*2);if(!overlap)break;v=overlap[1]+h*2+2}
-   let visible=x>4&&x<width-4&&y>15&&y<height-12&&v<height-41&&zoom<1.6;
+   const top=(height<380?54:63)+h,bottom=height-h-(height<380?52:63);
+   const u=clamp(x+width*delta[0],w,width-w);
+   let v=clamp(y+height*delta[1],top,bottom);
+   // Choose the nearest free label slot inside the camera and legend margins.
+   const slots=[v,...placed.flatMap(p=>[p[1]-h*2-2,p[1]+h*2+2])];
+   v=slots.sort((a,b)=>Math.abs(a-v)-Math.abs(b-v)).find(y=>y>=top&&y<=bottom&&
+    placed.every(p=>Math.abs(p[0]-u)>=p[2]+w||Math.abs(p[1]-y)>=h*2));
+   let visible=x>4&&x<width-4&&y>15&&y<height-12&&v!==undefined&&zoom<1.6;
    b.style.visibility=line.style.visibility=dot.style.visibility=visible?'visible':'hidden';if(!visible)continue;
    placed.push([u,v,w]);b.style.left=u+'px';b.style.top=v+'px';line.setAttribute('d','M'+u+' '+v+' L'+x+' '+y);dot.setAttribute('cx',x);dot.setAttribute('cy',y)
   }
+  // Sample the completed WebGL frame while its drawing buffer is still available.
+  window.benchGlass?.(canvas)
  }
  function request(){if(!req)req=requestAnimationFrame(draw)}
  function resize(){
@@ -129,7 +136,7 @@ window.instrument=function(T,inspect){
   request()
  }
  function view(v){
-  mode=v;cold.shell.visible=v!=='cut';a=v==='top'?0:v==='cut'?-.88:-.43;e=v==='top'?PI/2-.0001:v==='cut'?.335:.50;zoom=1;
+  mode=v;a=v==='top'?0:-.43;e=v==='top'?PI/2-.0001:.50;zoom=1;
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));dirty=true;request()
  }
  function orbit(dx,dy){a-=dx*.008;e=clamp(e+dy*.008,.09,PI/2-.0001);if(mode==='top'){mode='3d';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===mode))}request()}
@@ -140,8 +147,9 @@ window.instrument=function(T,inspect){
  viewport.onlostpointercapture=()=>drag=null;
  viewport.addEventListener('wheel',ev=>{ev.preventDefault();magnify(Math.exp(-.00135*ev.deltaY))},{passive:false});
  viewport.onkeydown=ev=>{let xy={ArrowLeft:[20,0],ArrowRight:[-20,0],ArrowUp:[0,20],ArrowDown:[0,-20]}[ev.key];if(xy){ev.preventDefault();orbit(...xy)}if(ev.key==='+'||ev.key==='=')magnify(1.2);if(ev.key==='-')magnify(1/1.2)};
- $('less').onclick=()=>magnify(1/1.2);$('more').onclick=()=>magnify(1.2);$('home').onclick=()=>view('3d');
+ $('less').onclick=()=>magnify(1/1.2);$('more').onclick=()=>magnify(1.2);
  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
  new ResizeObserver(resize).observe(viewport);resize();document.fonts.ready.then(request);
+ window.refreshBenchGlass=request;
  return {view,root,renderer,power:p=>{for(let [obj,f] of rays)obj.material.opacity=f*(.47+.53*Math.sqrt(p/30));request()}};
 };

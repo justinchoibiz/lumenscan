@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="LumenScan · Synthetic cryogenic silicon spectroscopy · JeongEui (Justin) Choi">
 <meta name="theme-color" content="#f4f6fa">
-<link rel="icon" href="mark.svg?v=4">
+<link rel="icon" href="mark.svg?v=5">
 <link rel="preload" as="font" href="vendor/inter.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="controls.css?v=4"><link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="controls.css?v=5"><link rel="stylesheet" href="app.css?v=5">
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <header class="wrap nav">
-  <button class="brand" id="work" aria-label="LumenScan workbench"><img src="mark.svg?v=4" width="46" height="46" alt=""><span>LumenScan<small>Photoluminescence Testbench</small></span></button>
+  <div class="brand"><img src="mark.svg?v=5" width="46" height="46" alt=""><span>LumenScan<small>Photoluminescence Testbench</small></span></div>
   <nav class="toolbar" aria-label="Analysis">
     <button id="valid" aria-haspopup="dialog"><i data-i="check"></i>Validation</button>
     <button id="python" aria-haspopup="dialog"><i data-i="code"></i>Python</button>
@@ -29,13 +30,13 @@
 <div class="workspace" id="workspace">
   <section class="apparatus" aria-label="Optical bench">
     <div id="scene" class="card">
+      <canvas id="studio" aria-hidden="true"></canvas>
       <div id="viewport" tabindex="0" aria-label="Optical bench · Drag / ↑ ↓ ← → · Zoom ±"><canvas id="bench"></canvas></div>
       <div id="pins"><svg id="leaders" aria-hidden="true"></svg></div>
       <div class="sceneTop">
         <div class="p-segmented p-segmented-touch" id="views" role="group" aria-label="Camera">
           <button data-view="3d" aria-pressed="true"><i data-i="cube"></i>3D</button>
           <button data-view="top" aria-pressed="false">Top</button>
-          <button data-view="cut" aria-pressed="false">Cutaway</button>
         </div>
         <div class="tools glass">
           <button id="labels" title="Component labels" aria-label="Component labels" aria-pressed="true"><i data-i="tagFill"></i></button>
@@ -47,7 +48,6 @@
         <div class="zoom glass">
           <button id="less" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button>
           <button id="more" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button>
-          <button id="home" title="Reset camera" aria-label="Reset camera"><i data-i="home"></i></button>
         </div>
       </div>
       <div id="hint" hidden></div>
@@ -70,11 +70,13 @@
         <span class="mapstatus" id="scanstate" aria-live="polite">Preview</span>
         <div class="sites p-segmented p-segmented-touch" role="group" aria-label="Site"><button title="Site A" aria-label="Site A" id="pickA">A</button><button title="Site B" aria-label="Site B" id="pickB">B</button></div>
       </div>
-      <div class="mapgrid">
-        <div class="yaxis"><span>Y (µm)</span><small>27</small><small>13.5</small><small>0</small></div>
-        <canvas id="map" tabindex="0" aria-label="PL intensity map · X/Y · ↑ ↓ ← →"></canvas>
-        <div class="bar"><i></i><small id="max"></small><small>kc/s</small><small>0</small></div>
-        <div class="xaxis"><small>0</small><span>X (µm)</span><small>48</small></div>
+      <div class="mapfit">
+        <div class="mapgrid">
+          <div class="yaxis"><span>Y (µm)</span><small>27</small><small>13.5</small><small>0</small></div>
+          <canvas id="map" width="960" height="540" tabindex="0" aria-label="PL intensity map · X/Y · ↑ ↓ ← →"></canvas>
+          <div class="bar"><i></i><small id="max"></small><small>kc/s</small><small>0</small></div>
+          <div class="xaxis"><small>0</small><span>X (µm)</span><small>48</small></div>
+        </div>
       </div>
       <div class="mapbottom"><span class="fine"><i data-i="cross"></i><span id="xyz"></span></span><strong id="counts"></strong></div>
     </section>
@@ -84,7 +86,7 @@
       <div class="specline">
         <div><small>Peak λ</small><strong id="wave"></strong></div>
         <div><small>E-line SNR</small><strong id="snr"></strong></div>
-        <button class="tint" id="cal" aria-haspopup="dialog" title="Wavelength calibration"><i data-i="tune"></i>Calibrate</button>
+        <button class="tint" id="cal" aria-pressed="false" title="Wavelength correction"><i data-i="tune"></i>Calibrate</button>
       </div>
     </section>
   </aside>
@@ -97,6 +99,6 @@
   <div id="body"></div>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="vendor/three.min.js"></script><script src="cold.js"></script><script src="laser.js"></script><script src="model.js"></script><script src="exportglb.js"></script><script src="soft.js"></script><script src="bench.js?v=4"></script>
-<script src="symbols.js?v=4"></script><script src="app.js?v=4"></script><script src="panels.js?v=4"></script><script src="verify.js?v=4"></script>
+<script src="vendor/three.min.js"></script><script src="cold.js"></script><script src="laser.js"></script><script src="model.js"></script><script src="exportglb.js"></script><script src="soft.js"></script><script src="bench.js?v=5"></script>
+<script src="symbols.js?v=5"></script><script src="glass.js?v=5"></script><script src="app.js?v=5"></script><script src="panels.js?v=5"></script><script src="verify.js?v=5"></script>
 </body></html>

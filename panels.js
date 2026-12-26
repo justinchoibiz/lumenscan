@@ -1,14 +1,11 @@
 // Validation protocol, provenance and portable exports.
 function validation(){
  const rows=[['bias','Mean error'],['sd','Repeatability σ'],['rmse','RMSE']].map(([key,name])=>'<tr><td>'+name+'</td><td>'+v.before[key].toFixed(4)+'</td><td>'+v.after[key].toFixed(4)+'</td></tr>').join('');
- show('Wavelength Calibration',
+ show('Calibration · Validation',
  metrics([['Reference','1280.00 nm'],['Training mean',(REF+v.offset).toFixed(4)+' nm'],['Offset','+'+v.offset.toFixed(4)+' nm'],['Training / Holdout','50 / 50']])+
  '<h3>Holdout · 50</h3><canvas id="trace" aria-label="Raw / corrected · wavelength error (nm)"></canvas>'+
  '<table><thead><tr><th>Metric (nm)</th><th>Raw</th><th>Corrected</th></tr></thead><tbody>'+rows+'</tbody></table>'+
- '<div class="note">Synthetic reference · +1.60 nm · σ 0.145 nm</div>'+
- '<div class="btns"><button class="outlined" id="checksCSV">'+icon('down')+'CSV</button><button id="apply" class="primary">'+(corrected?'Restore Raw Axis':'Apply Correction')+'</button></div>');
- $('apply').onclick=()=>{corrected=!corrected;dialog.close();read();notify(corrected?'Calibration · −'+v.offset.toFixed(4)+' nm':'Raw axis')};
- $('checksCSV').onclick=checkCSV;
+ '<div class="note">Synthetic reference · +1.60 nm · σ 0.145 nm</div>');
  function trace(){
   const canvas=$('trace');if(!canvas)return;const {c,w}=setup(canvas);
   c.font='12px -apple-system,Inter,sans-serif';c.fillStyle='#61758c';let y=z=>90-z*30;
@@ -23,7 +20,8 @@ function validation(){
  }
  trace();const observer=new ResizeObserver(trace);observer.observe($('trace'));dialog.addEventListener('close',()=>observer.disconnect(),{once:true})
 }
-$('cal').onclick=$('valid').onclick=validation;
+$('cal').onclick=()=>{corrected=!corrected;read();notify(corrected?'Calibration · −'+v.offset.toFixed(4)+' nm':'Raw axis')};
+$('valid').onclick=validation;
 $('method').onclick=()=>{
  const links=[
   ['Durand et al. · Fig. 1','arXiv:2402.07705','https://arxiv.org/abs/2402.07705'],
@@ -32,12 +30,10 @@ $('method').onclick=()=>{
  ];
  show('Method',
  '<div class="note meta">JeongEui (Justin) Choi · Independent simulation</div>'+
- '<h3>Sites · X, Y (µm)</h3><div class="btns compact"><button class="tint" id="siteA">A · 28.25, 14.75</button><button class="tint" id="siteB">B · 13.25, 8.75</button></div>'+
  '<h3>Acquisition</h3>'+metrics([['Optics','532 nm → Si → NIR'],['Field','48 × 27 µm · 0.5 µm/px'],['Bins','201 × 1 nm'],['Response','P / (P + 8 µW)'],['Noise','Poisson · Gaussian ≥ 28'],['PL map','√Intensity'],['Scan','Accelerated replay']])+
  '<h3>Detection</h3>'+metrics([['ZPL','1279 nm · SNR ≥ 5'],['E-line','1382 nm · SNR ≥ 3 + ZPL'],['Signal L','±3 bins'],['Background B','±6–12 bins'],['SNR','(L − B/2) / √max(1, L + B/4)'],['Peak λ','Net centroid']])+
  '<h3>Sources</h3>'+links.map(([a,b,url])=>'<a class="linkrow" href="'+url+'" target="_blank" rel="noopener noreferrer"><span>'+a+'</span><small>'+b+'</small>'+icon('arrow')+'</a>').join('')+
- '<div class="credits"><a href="vendor/THREE-LICENSE.txt" target="_blank" rel="noopener">Three.js</a><a href="vendor/INTER-LICENSE.txt" target="_blank" rel="noopener">Inter</a><a href="https://github.com/codedgar/Puppertino" target="_blank" rel="noopener noreferrer">Puppertino</a><a href="https://framework7.io/icons/" target="_blank" rel="noopener noreferrer">Framework7 Icons</a><a href="vendor/pyodide/LICENSE.txt" target="_blank" rel="noopener">Pyodide</a></div>');
- $('siteA').onclick=()=>{dialog.close();choose(defaultIndex)};$('siteB').onclick=()=>{dialog.close();choose(comparison)}
+ '<div class="credits"><a href="vendor/THREE-LICENSE.txt" target="_blank" rel="noopener">Three.js</a><a href="vendor/INTER-LICENSE.txt" target="_blank" rel="noopener">Inter</a><a href="https://github.com/codedgar/Puppertino" target="_blank" rel="noopener noreferrer">Puppertino</a><a href="https://framework7.io/icons/" target="_blank" rel="noopener noreferrer">Framework7 Icons</a><a href="https://github.com/XFlexDev/liquidglass" target="_blank" rel="noopener noreferrer">liquidglass</a><a href="vendor/pyodide/LICENSE.txt" target="_blank" rel="noopener">Pyodide</a></div>');
 };
 function save(data,file,type='text/csv;charset=utf-8;'){
  const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download='LumenScan_'+file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)

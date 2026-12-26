@@ -16,15 +16,14 @@ function metrics(rows) {
  return '<dl class="metrics">'+rows.map(([label,value])=>'<div class="item"><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
 }
 function inspect(title,rows,j){
- const actions=['Laser power','Calibration','Top view','Cutaway'];
  const current=j===0?[...rows,['Power', $('pv').value]]:rows;
- show(title,metrics(current)+'<div class="btns"><button id="go" class="primary">'+actions[j]+'</button></div>');
- $('go').onclick=()=>{if(j===1)return validation();dialog.close();if(j===0){full(false);$('power').focus()}else scene.view(j===2?'top':'cut')}
+ show(title,metrics(current))
 }
 $('labels').onclick=()=>{
  const isOn=$('labels').getAttribute('aria-pressed')==='true';
  $('labels').setAttribute('aria-pressed',!isOn);
  $('pins').classList.toggle('invisible',isOn);$('pins').inert=isOn;
+ if(isOn)window.refreshBenchGlass?.();
  $('labels').innerHTML=icon(isOn?'tag':'tagFill');
 };
 function full(on){
@@ -43,13 +42,17 @@ document.querySelectorAll('.p-segmented').forEach(group=>{
   choices[next].focus();choices[next].click()
  })
 });
-try{scene=instrument(THREE,inspect)}catch(err){console.error(err);$('hint').hidden=false;$('hint').textContent='3D unavailable';$('labels').disabled=true}
+try{scene=instrument(THREE,inspect)}catch(err){console.error(err);$('hint').hidden=false;$('hint').textContent='3D unavailable';$('labels').disabled=true;
+ document.querySelectorAll('.sceneTop,.sceneBase').forEach(el=>el.hidden=true)}
 const map=$('map'),plot=$('plot'),scratch=document.createElement('canvas');scratch.width=W;scratch.height=H;
 const lut=['0c1241','351e86','7f32ad','ca3988','fa724a','ffca48','fffbb2'].map(s=>s.match(/../g).map(v=>parseInt(v,16)));
 function setup(canvas){
- const w=canvas.clientWidth,h=canvas.clientHeight,scale=Math.min(3,Math.max(1.5,window.devicePixelRatio||1));
+ const {width:w,height:h}=canvas.getBoundingClientRect(),scale=Math.min(3,Math.max(1.5,window.devicePixelRatio||1));
  if(w<1||h<1)return null;
- if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)}
+ // The scanned field has the same pitch on both axes, even at fractional CSS sizes.
+ const k=Math.max(1,Math.round(w*scale/16));
+ const px=canvas===map?16*k:Math.round(w*scale),py=canvas===map?9*k:Math.round(h*scale);
+ if(canvas.width!==px||canvas.height!==py){canvas.width=px;canvas.height=py}
  const c=canvas.getContext('2d');c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);c.clearRect(0,0,w,h);return {c,w,h}
 }
 function heat(){
@@ -122,6 +125,8 @@ function read(){
  $('snr').textContent=spec.snr.toFixed(1);
  const seen=spec.peak!==null&&spec.snr>=3;
  $('detstatus').textContent=spec.peak===null?'Low signal':seen?'E-line · Resolved':'E-line · Unresolved';$('detstatus').className=seen?'ok':'';
+ $('cal').setAttribute('aria-pressed',String(corrected));
+ $('cal').title=corrected?'Restore raw axis':'Wavelength correction';
  $('cal').innerHTML=icon(corrected?'check':'tune')+(corrected?'Calibrated':'Calibrate');
  drawMap();drawPlot()
 }
@@ -168,14 +173,13 @@ $('run').onclick=()=>{
   raster=Math.max(0,Math.min(1,(t-t0)/d));let pct=Math.floor(raster*100)+'%';
   status(pct,'running');$('progress').style.width=pct;drawMap();
   if(raster<1)job=requestAnimationFrame(tick);else{
-   stop();status('Scan '+String(pass).padStart(2,'0')+' · 100%','done');
+   stop();status('Scan '+String(pass).padStart(2,'0'),'done');
    notify('5,184 pixels · '+(W*H*settings().dwell/1000).toFixed(1)+' s nominal')
   }
  }
  job=requestAnimationFrame(tick)
 };
 $('reset').onclick=()=>{sel=defaultIndex;corrected=false;knobs.forEach(k=>$(k).value=$(k).defaultValue);scene?.view('3d');update();$('pins').classList.remove('invisible');$('pins').inert=false;$('labels').setAttribute('aria-pressed','true');$('labels').innerHTML=icon('tagFill');notify('Reset')};
-$('work').onclick=()=>{full(false);window.scrollTo({top:0,behavior:'smooth'})};
 update();
 const charts=new ResizeObserver(()=>{drawMap();drawPlot()});charts.observe(map);charts.observe(plot);document.fonts.ready.then(()=>{drawMap();drawPlot()});
 
