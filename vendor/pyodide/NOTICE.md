@@ -1,0 +1,1 @@
+The Python runtime is Pyodide 0.27.7, distributed unmodified from the pyodide npm package. The bundled CPython version is 3.12.7. See LICENSE.txt and PYTHON-LICENSE.txt in this directory. Source code is available at https://github.com/pyodide/pyodide/tree/0.27.7
